@@ -722,8 +722,13 @@
       "timestamp": "2026-11-28T00:00:00Z",
       "count": 13,
       "uniques": 8
+    },
+    {
+      "timestamp": "2026-11-29T00:00:00Z",
+      "count": 9,
+      "uniques": 3
     }
   ],
-  "total": 1740,
-  "total_uniques": 875
+  "total": 1749,
+  "total_uniques": 878
 }
