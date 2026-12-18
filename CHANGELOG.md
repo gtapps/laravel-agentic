@@ -14,7 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 
 No config or migration changes are required by this package.
 
-**Note:** if your app does not require `laravel/ai` itself, `composer update -W` can now move it from 0.11 to 1.x. Follow [laravel/ai's upgrade guide](https://github.com/laravel/ai/blob/HEAD/UPGRADE.md) first: among other changes, stored conversations need a migration and pending tool approvals must be settled before running it. To stay on 0.11 for now, require `laravel/ai:^0.11.3` in your app.
+**Note:** if your app does not require `laravel/ai` itself, a plain `composer update` (or `composer update gtapps/laravel-agentic -W`) can now move it from 0.11 to 1.x. Follow [laravel/ai's upgrade guide](https://github.com/laravel/ai/blob/HEAD/UPGRADE.md) first: among other changes, stored conversations need a migration and pending tool approvals must be settled before running it. To stay on 0.11 for now, require `laravel/ai:^0.11.3` in your app.
 
 ## [0.1.2] - 2026-10-25
 

@@ -293,6 +293,10 @@ it('pauses a real agent run and resumes it once a human approves', function () {
     expect($paused->pendingApprovals)->toHaveCount(1)
         ->and(Agentic::approvalDecisions($paused->pendingApprovals, $user))->toBeNull();
 
+    if (! enum_exists(MessageStatus::class)) {
+        $this->markTestSkipped('laravel/ai 0.11 does not resume approvals on a faked agent.');
+    }
+
     app(ApprovalBroker::class)->decideViaArtisan(Approval::sole()->id, approve: true);
 
     $resumed = (new ConversationalRefundAgent)
@@ -302,4 +306,4 @@ it('pauses a real agent run and resumes it once a human approves', function () {
     expect($resumed->text)->toBe('Refunded.')
         ->and(Approval::sole()->status)->toBe('consumed')
         ->and(ActionLog::where('status', 'ok')->sole()->approval_id)->toBe(Approval::sole()->id);
-})->skip(fn () => ! enum_exists(MessageStatus::class), 'laravel/ai 0.11 does not resume approvals on a faked agent.');
+});
