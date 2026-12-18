@@ -3,7 +3,7 @@
 All notable changes to `gtapps/laravel-agentic` are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
-## [0.1.3] - Unreleased
+## [0.1.3] - 2026-12-18
 
 ### Changed
 
