@@ -8,10 +8,14 @@ use Gtapps\LaravelAgentic\Enums\Surface;
 use Gtapps\LaravelAgentic\Facades\Agentic;
 use Gtapps\LaravelAgentic\Kernel\ContextFactory;
 use Gtapps\LaravelAgentic\Tests\Fixtures\Actions\ReadOnlyLookupAction;
+use Gtapps\LaravelAgentic\Tests\Fixtures\ConversationalRefundAgent;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Ai\AiServiceProvider;
 use Laravel\Ai\Approvals\PendingApproval;
+use Laravel\Ai\Enums\MessageStatus;
+use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Tools\Request;
 
 uses(RefreshDatabase::class);
@@ -269,3 +273,33 @@ it('leaves the idempotency key null on surfaces that have no tool-call id', func
         ->idempotency_key->toBeNull()
         ->surface->toBe('cli');
 });
+
+it('pauses a real agent run and resumes it once a human approves', function () {
+    // The hand-built PendingApprovals above cannot see laravel/ai changing how it
+    // pauses, stores or resumes a run, so this one goes through its own loop.
+    $this->app->register(AiServiceProvider::class);
+    $this->loadMigrationsFrom(__DIR__.'/../../vendor/laravel/ai/database/migrations');
+
+    $user = new GenericUser(['id' => 1]);
+    $this->actingAs($user);
+
+    ConversationalRefundAgent::fake([
+        new ToolCall('toolu_1', 'refund-invoice', ['invoiceId' => 42, 'amount' => 99.5]),
+        'Refunded.',
+    ]);
+
+    $paused = (new ConversationalRefundAgent)->forUser($user)->prompt('Refund invoice 42');
+
+    expect($paused->pendingApprovals)->toHaveCount(1)
+        ->and(Agentic::approvalDecisions($paused->pendingApprovals, $user))->toBeNull();
+
+    app(ApprovalBroker::class)->decideViaArtisan(Approval::sole()->id, approve: true);
+
+    $resumed = (new ConversationalRefundAgent)
+        ->continue($paused->conversationId, $user)
+        ->prompt(Agentic::approvalDecisions($paused->pendingApprovals, $user));
+
+    expect($resumed->text)->toBe('Refunded.')
+        ->and(Approval::sole()->status)->toBe('consumed')
+        ->and(ActionLog::where('status', 'ok')->sole()->approval_id)->toBe(Approval::sole()->id);
+})->skip(fn () => ! enum_exists(MessageStatus::class), 'laravel/ai 0.11 does not resume approvals on a faked agent.');

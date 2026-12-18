@@ -3,6 +3,19 @@
 All notable changes to `gtapps/laravel-agentic` are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - Unreleased
+
+### Changed
+
+- **`laravel/ai` is now `^0.11.3 || ^1.3`** (was `~0.11.0`) - adds laravel/ai 1.x support, and rules out the releases affected by [GHSA-5f33-rwrf-x7hf](https://github.com/laravel/ai/security/advisories/GHSA-5f33-rwrf-x7hf). No source changes were needed.
+- **`laravel/mcp` is now `^1.2.1`** (was `^1.0`) - rules out the releases affected by [GHSA-xm6v-m5jf-fqcc](https://github.com/laravel/mcp/security/advisories/GHSA-xm6v-m5jf-fqcc).
+
+### Upgrading
+
+No config or migration changes are required by this package.
+
+**Note:** if your app does not require `laravel/ai` itself, `composer update -W` can now move it from 0.11 to 1.x. Follow [laravel/ai's upgrade guide](https://github.com/laravel/ai/blob/HEAD/UPGRADE.md) first: among other changes, stored conversations need a migration and pending tool approvals must be settled before running it. To stay on 0.11 for now, require `laravel/ai:^0.11.3` in your app.
+
 ## [0.1.2] - 2026-10-25
 
 ### Added
